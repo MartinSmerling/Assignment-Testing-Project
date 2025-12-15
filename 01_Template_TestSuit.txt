@@ -1,0 +1,51 @@
+### Test Suite (Collection of Test Case) Overview
+
+This test suite covers manual testing of the GitLab web application.
+The scope includes authentication and core functionality such as:
+Login, User Registration, Project management, and Issue management.
+The purpose of this test suite is to verify that the main features work
+as expected with both valid and invalid inputs.
+
+#*********************** Settings **************************
+
+*** Settings ***
+
+Documentation    
+Manual test suite overview for GitLab application.
+Includes Login, Register, Project, and Issue test scenarios.
+Focuses on positive and negative test cases and basic CRUD operations.
+
+Pre Condition
+- User has access to a supported browser (Chrome/Firefox).
+- Stable internet connection is available.
+- GitLab application is accessible.
+
+Post Condition
+- User logs out after test execution.
+- Browser is closed.
+- Test data is not reused unintentionally.
+
+Tags             
+TestSuite    
+Overview    
+ManualTesting    
+GitLab
+
+#*********************** Common Variables *******************
+*** Variables ***
+# Common test data placeholders (no real credentials)
+
+BaseUrl = https://gitlab.com
+Browser = Chrome
+
+#******************** Test Cases *************************
+*** Test Case ***
+
+Verify GitLab Application Accessibility
+    Test Process / Steps
+    1. Open browser
+    2. Navigate to ${BaseUrl}
+
+    Expected Result
+    - GitLab homepage loads successfully
+    - No critical errors are displayed on the page

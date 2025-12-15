@@ -1,0 +1,131 @@
+#******************** Settings ************************
+*** Settings ***
+
+Documentation Manual testing for GitLab Projects page. CRUD operations coverage: 
+Create (blank project and template project), Read/verify creation success message, Update 
+(rename template project), and Delete (remove template project).
+
+Pre Condition - User is registered and logged in to GitLab.
+- User has permission to create projects in their own namespace.
+- Stable internet connection and supported browser (Chrome/Firefox).
+
+Post Condition - Created test projects are deleted after testing (especially template project).
+- User logs out after completion.
+- No real credentials are stored in this file before submission.
+
+Tags project crud create update delete positive negative gitlab manual
+
+#******************* Common Variables ********************
+*** Variables ***
+
+Project creation field variables (placeholders only)
+BaseUrl = https://gitlab.com
+NewProjectUrl = https://gitlab.com/projects/new
+BlankProjectUrl = https://gitlab.com/projects/new#blank_project
+TemplateProjectUrl = https://gitlab.com/projects/new#create_from_template
+BlankProjectName = <BLANK_PROJECT_NAME_UNIQUE>
+TemplateProjectName = <TEMPLATE_PROJECT_NAME_UNIQUE>
+UpdatedTemplateProjectName = <UPDATED_TEMPLATE_PROJECT_NAME_UNIQUE>
+Visibility = <PRIVATE_OR_PUBLIC>
+Expected success message (text may vary slightly in GitLab UI)
+ExpectedCreateMessage = Project '<PROJECT_NAME>' was successfully created.
+
+#******************** Test Cases *************************
+*** Test Case ***
+
+Create blank project
+[Documentation] Positive test: Create a new blank project with a unique name and verify it 
+is created.
+[Tags] positive create project
+
+Test Process / Steps
+1. Open ${BlankProjectUrl}
+2. Select namespace (your user) if required
+3. Enter Project name: ${BlankProjectName}
+4. (Optional) Set visibility to ${Visibility}
+5. Click Create project
+
+Expected Result
+- Blank project is created successfully
+- User is redirected to the new project page
+- Project name on page matches ${BlankProjectName}
+
+Create template project
+[Documentation] Positive test: Create a project using a GitLab template and verify creation 
+is successful.
+[Tags] positive create project
+
+Test Process / Steps
+1. Open ${TemplateProjectUrl}
+2. Choose any available template (e.g., a standard GitLab template)
+3. Select namespace (your user) if required
+4. Enter Project name: ${TemplateProjectName}
+5. (Optional) Set visibility to ${Visibility}
+6. Click Create project
+
+Expected Result
+- Template-based project is created successfully
+- User is redirected to the new project page
+- Project name on page matches ${TemplateProjectName}
+
+Update name of template project
+[Documentation] Positive test: Rename the created template project and verify the new name is saved.
+[Tags] positive update project
+
+Test Process / Steps
+1. Open the template project you created (${TemplateProjectName})
+2. Go to Settings -> General (Project settings)
+3. Find Project name field (or Rename project section)
+4. Change project name to ${UpdatedTemplateProjectName}
+5. Click Save changes
+
+Expected Result
+- Project name updates successfully
+- New project title shows ${UpdatedTemplateProjectName}
+- Refreshing the page keeps the updated name (change persists)
+
+Delete template project
+[Documentation] Positive test: Delete the template project and verify it is removed.
+[Tags] positive delete project
+
+Test Process / Steps
+1. Open the template project (renamed project if updated)
+2. Go to Settings -> General (Project settings)
+3. Scroll to Advanced / Remove project section
+4. Click Delete project / Remove project
+5. If GitLab asks to type the project path/name, enter the required confirmation text
+6. Confirm deletion
+
+Expected Result
+- Project is deleted successfully
+- User cannot access the project URL anymore (Not Found / 404 or access error)
+- Project does not appear in the project list for that namespace
+
+Valide that message is showing Project 'First project ' was successfully created.
+[Documentation] Positive test: Validate that a success message is displayed after project creation.
+[Tags] positive read validation
+
+Test Process / Steps
+1. Create a blank project (reuse steps from “Create blank project”)
+2. Immediately after clicking Create project, observe any banner/notification message
+
+Expected Result
+- A success banner/notification is shown
+- Message indicates the project was created successfully (text may vary)
+- Project page loads without errors
+
+Create a blank project with the previous same name
+[Documentation] Negative test: Attempt to create a blank project using a name that already 
+exists in the same namespace.
+[Tags] negative create validation
+
+Test Process / Steps
+1. Ensure a blank project already exists with name ${BlankProjectName} in the same namespace
+2. Open ${BlankProjectUrl}
+3. Enter Project name: ${BlankProjectName} (same as existing project)
+4. Click Create project
+
+Expected Result
+- Project creation is blocked
+- Error message indicates the name/path is already taken or not available
+- No duplicate project is created

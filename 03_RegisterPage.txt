@@ -1,0 +1,125 @@
+#******************** Settings ************************
+*** Settings ***
+
+Documentation Manual testing for GitLab user registration (Sign up). 
+Includes verification of successful registration with valid data and validation/error 
+handling with invalid data (duplicate username, empty password, invalid email, and missing 
+reCAPTCHA).
+Pre Condition - Tester has stable internet connection and a supported browser (Chrome/Firefox).
+
+- User is logged out from GitLab.
+- For positive test: tester has access to a new/unused email address.
+- For negative duplicate test: tester already created an account using the same username.
+
+Post Condition - If an account was created successfully, tester keeps the credentials for further 
+testing (Project/Issue).
+- Tester logs out after completion.
+- Remove any real credentials from this file before uploading.
+
+Tags register sign_up validation positive negative gitlab manual
+
+#******************* Common Variables ********************
+*** Variables ***
+
+# NOTE: Please Remove your login credential before uploading Assignments
+
+LoginUrl = https://gitlab.com/users/sign_up
+
+# Registration field variables (placeholders only)
+ValidEmail = <NEW_UNUSED_EMAIL>
+ValidUsername = <UNIQUE_USERNAME>
+ValidPassword = <STRONG_PASSWORD>
+
+InvalidEmail = test@test.com
+
+# Duplicate username test uses the same username as ValidUsername
+DuplicateUsername = <SAME_AS_VALIDUSERNAME>
+
+#******************** Test Cases *************************
+*** Test Case ***
+
+Register user with valid username and password
+[Documentation] Positive test: Create a new GitLab account using valid and unique email, 
+username, and strong password.
+[Tags] positive register
+
+Test Process / Steps
+1. Open browser and go to ${LoginUrl}
+2. Enter email: ${ValidEmail}
+3. Enter username: ${ValidUsername}
+4. Enter password: ${ValidPassword}
+5. Complete reCAPTCHA (if shown) and any required verification step
+6. Click the Sign up / Register button
+
+Expected Result
+- Registration is accepted and user account creation proceeds (may require email 
+verification/CAPTCHA)
+- No validation errors for email/username/password
+- User is redirected to a logged-in or onboarding page OR receives confirmation to verify email
+- Tester saves these credentials for later application testing
+
+Register user with same above username
+[Documentation] Negative test: Attempt to register with an already-used username.
+[Tags] negative validation register
+
+Test Process / Steps
+1. Open ${LoginUrl}
+2. Enter a new/unused email (different from the already registered email)
+3. Enter username: ${DuplicateUsername} (same as previously created username)
+4. Enter password: ${ValidPassword}
+5. Complete reCAPTCHA if shown
+6. Click Sign up
+
+Expected Result
+- Registration is blocked
+- Error message indicates username is already taken / not available
+- Account is not created
+
+Register user with empty password
+[Documentation] Negative test: Password field is empty and form is submitted.
+[Tags] negative validation register
+
+Test Process / Steps
+1. Open ${LoginUrl}
+2. Enter email: ${ValidEmail} (or another unused email)
+3. Enter username: ${ValidUsername}_pwempty (unique username)
+4. Leave password field empty
+5. Click Sign up
+
+Expected Result
+- Registration is blocked
+- Password field shows required/validation error
+- Account is not created
+
+Register user with invalid email
+[Documentation] Negative test: Email format is invalid.
+[Tags] negative validation register
+
+Test Process / Steps
+1. Open ${LoginUrl}
+2. Enter email: ${InvalidEmail}
+3. Enter username: ${ValidUsername}_bademail (unique username)
+4. Enter password: ${ValidPassword}
+5. Complete reCAPTCHA if shown
+6. Click Sign up
+
+Expected Result
+- Registration is blocked
+- Email field shows invalid email format error
+- Account is not created
+
+Register user without recaptcha
+[Documentation] Negative test: Attempt registration without completing reCAPTCHA 
+(only applicable if reCAPTCHA is displayed).
+[Tags] negative security register
+
+Test Process / Steps
+1. Open ${LoginUrl}
+2. Enter valid email, username, password (unique values)
+3. Do NOT complete the reCAPTCHA (leave it unchecked)
+4. Click Sign up
+
+Expected Result
+- Registration is blocked
+- Message indicates reCAPTCHA/verification is required
+- Account is not created

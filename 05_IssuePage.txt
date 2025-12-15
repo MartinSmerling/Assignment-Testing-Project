@@ -1,0 +1,95 @@
+#******************** Settings ************************
+*** Settings ***
+
+Documentation Manual testing for GitLab Issues. CRUD operations coverage: Create issue, 
+Read/verify created issue, Update issue title, Create second issue using the previous updated 
+title, and Delete first issue.
+
+Pre Condition - User is registered and logged in to GitLab.
+- A project already exists and is accessible by the user (created in 04_ProjectPage tests).
+- User has permission to create/edit/delete issues in that project.
+
+Post Condition - Test issues are deleted after testing (at least the first issue as required).
+- User logs out after completion.
+- No real credentials are stored in this file before submission.
+
+Tags issue crud create read update delete positive gitlab manual
+
+#******************* Common Variables ********************
+*** Variables ***
+
+Issue creation field variables (placeholders only)
+BaseUrl = https://gitlab.com
+ProjectPath = <YOUR_NAMESPACE/YOUR_PROJECT> # Example: username/projectname
+NewIssueUrl = https://gitlab.com/${ProjectPath}/-/issues/new
+IssuesListUrl = https://gitlab.com/${ProjectPath}/-/issues
+IssueTitle1 = <ISSUE_TITLE_1_UNIQUE>
+IssueDescription1 = <ISSUE_DESCRIPTION_1>
+UpdatedIssueTitle = <UPDATED_ISSUE_TITLE_UNIQUE>
+IssueTitle2 = <ISSUE_TITLE_2_UNIQUE>
+IssueDescription2 = <ISSUE_DESCRIPTION_2>
+
+#******************** Test Cases *************************
+*** Test Case ***
+
+Create issue
+[Documentation] Positive test: Create a new issue in the existing project and verify it is created.
+[Tags] positive create issue
+
+Test Process / Steps
+1. Open ${NewIssueUrl}
+2. Enter Title: ${IssueTitle1}
+3. Enter Description: ${IssueDescription1} (optional)
+4. Click Create issue
+
+Expected Result
+- Issue is created successfully
+- User is redirected to the issue detail page
+- Issue title on page matches ${IssueTitle1}
+- Issue appears in the issues list (${IssuesListUrl})
+
+Update name of issue
+[Documentation] Positive test: Update (rename) the first issue and verify the new title persists.
+[Tags] positive update issue
+
+Test Process / Steps
+1. Open the first issue you created (from Create issue test)
+2. Click Edit (pencil icon / Edit button)
+3. Change the Title to ${UpdatedIssueTitle}
+4. Save changes / Update issue
+
+Expected Result
+- Issue title updates successfully to ${UpdatedIssueTitle}
+- Refreshing the page keeps the updated title (change persists)
+- Issues list shows the updated title
+
+Create second issue with privious updated name
+[Documentation] Positive test: Create a second issue using the previous updated issue title 
+to confirm titles are allowed to repeat.
+[Tags] positive create issue
+
+Test Process / Steps
+1. Open ${NewIssueUrl}
+2. Enter Title: ${UpdatedIssueTitle} (same as the updated title of the first issue)
+3. Enter Description: ${IssueDescription2} (optional)
+4. Click Create issue
+
+Expected Result
+- Second issue is created successfully
+- Issue title on page matches ${UpdatedIssueTitle}
+- Both issues appear in the issues list (even if titles are the same, issue numbers are different)
+
+Delete first issue
+[Documentation] Positive test: Delete the first issue and verify it is removed.
+[Tags] positive delete issue
+
+Test Process / Steps
+1. Open the first issue (the one that was renamed to ${UpdatedIssueTitle})
+2. Click Edit (pencil icon / Edit button)
+3. Select Delete issue (or Remove) from available options
+4. Confirm deletion
+
+Expected Result
+- Issue is deleted successfully
+- Deleted issue no longer appears in the issues list (${IssuesListUrl})
+- Direct URL to the deleted issue shows Not Found / 404 or a message indicating it does not exist
